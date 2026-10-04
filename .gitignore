@@ -1,0 +1,18 @@
+# SwiftPM build products
+.build/
+.swiftpm/
+
+# The assembled app bundle, produced by Scripts/bundle.sh
+build/
+
+# The neural voice install lives in Application Support, never in the repo,
+# but keep stray model files out in case anyone drops one here.
+*.onnx
+*.wav
+*.aiff
+
+.DS_Store
+
+
+# Left by the export that generated this tree.
+.goo-public-export

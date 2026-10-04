@@ -1,0 +1,76 @@
+# Builds and tests every pull request and every push to main, so "not
+# compiled" stops being something a PR has to admit to.
+name: check
+
+# Changes that only touch docs, the site or Markdown skip the run.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'site/**', '**.md']
+  pull_request:
+    paths-ignore: ['docs/**', 'site/**', '**.md']
+  workflow_dispatch:
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  swift:
+    name: build and test (${{ matrix.edition }})
+    # The toolchain the project is built and tested with.
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [free]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        id: toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          # One token for the cache key: the Xcode build and the runner image.
+          # Module caches built by one compiler are not safe to reuse with
+          # another, so a toolchain or image bump has to start clean. So is a
+          # checkout at another path: the module cache records its absolute
+          # path, so a checkout at another path cannot reuse it.
+          xcode="$(xcodebuild -version | tr -s ' \n' '-' | sed 's/-$//')"
+          echo "id=${xcode}-${ImageVersion:-unknown}-$(echo "$GITHUB_WORKSPACE" | shasum | cut -c1-8)" >> "$GITHUB_OUTPUT"
+
+      # No package dependencies, so the cache is only the build products. Keyed
+      # on the toolchain and Package.swift, not the sources: a key that changed
+      # with every edit missed on nearly every push and saved a fresh
+      # several-hundred-MB .build each time, churning the repository's cache
+      # allowance. SwiftPM rebuilds whatever changed since the restored copy.
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: build-${{ matrix.edition }}-${{ steps.toolchain.outputs.id }}-${{ hashFiles('Package.swift') }}
+          restore-keys: |
+            build-${{ matrix.edition }}-${{ steps.toolchain.outputs.id }}-
+
+      - name: Scripts/check
+        run: EDITION=${{ matrix.edition }} Scripts/check
+
+
+  shell:
+    name: shellcheck
+    # Linux, not macOS: shellcheck comes preinstalled on the ubuntu image and
+    # a Linux minute costs a tenth of a macOS one. Nothing here needs a Mac.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # Warnings and errors only. The three notes it reports today are
+      # deliberate (word splitting `set -- $pair`, `ls` piped into a
+      # display-only awk).
+      - name: shellcheck
+        run: shellcheck --severity=warning Scripts/*.sh Scripts/check

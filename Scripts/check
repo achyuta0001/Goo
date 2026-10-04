@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# swift build, then swift test — because `swift test` alone does not compile
+# the `Goo` executable target. About 17,400 lines of app code, all of the
+# AppDelegate wiring and every harness, sit outside the test binary; a diff
+# to any of that passes `swift test` even when it does not compile. Running
+# the build first is what makes "N tests, green" a claim about the whole
+# tree.
+#
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+FLAGS=()
+swift build "${FLAGS[@]+"${FLAGS[@]}"}"
+swift test "${FLAGS[@]+"${FLAGS[@]}"}"

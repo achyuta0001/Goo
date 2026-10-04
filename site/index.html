@@ -1,0 +1,1038 @@
+<title>Goo for Mac</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+
+<style>
+  :root {
+    /* one committed visual world, painted explicitly — no theme swap */
+    --lumen:      #FFFFEB;
+    --lumen-dark: #E4E4D0;
+    --vast:       #1A1A1A;
+    --pulse:      #6E1B2F;
+    --flare:      #FF6C4C;
+    --glow:       #FFA946;
+    --dawn:       #F0D7FF;
+
+    --ink:     #1A1A1A;
+    --ink-70:  rgba(26, 26, 26, 0.70);
+    --ink-55:  rgba(26, 26, 26, 0.55);
+    --line:    rgba(26, 26, 26, 0.14);
+    --line-2:  rgba(26, 26, 26, 0.08);
+
+    /* on the dark panel */
+    --panel-ink: #F4F4E6;
+    --panel-mut: rgba(244, 244, 230, 0.58);
+    --panel-line: rgba(244, 244, 230, 0.14);
+    --panel-2:   #24242A;
+    --panel-3:   #2F2F36;
+
+    /* Goo draws in the Mac's own accent colour; this page picks one warm
+       red-orange to stand in for it */
+    --accent:    #FF5A3C;
+    --now:       #FF5A3C;
+    --strip:     #FF5A3C;
+
+    --display: "EB Garamond", ui-serif, Georgia, "Times New Roman", serif;
+    --body: "Figtree", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+    --col: 1120px;
+    --gutter: clamp(1.1rem, 4vw, 2.5rem);
+    --pad-sec: clamp(3.5rem, 8vw, 7rem);
+    --r-lg: clamp(1.75rem, 4vw, 3rem);
+    --r-md: 1.25rem;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--lumen);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--flare); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { width: 100%; max-width: var(--col); margin-inline: auto; padding-inline: var(--gutter); }
+
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(3rem, 7.4vw, 5.75rem); line-height: 0.98; }
+  h2 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); line-height: 1.04; }
+  h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.15; }
+  em { font-style: italic; }
+
+  p { margin: 0; }
+  .say { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.55; color: var(--ink-70); max-width: 34em; }
+  .say-sm { font-size: 1rem; line-height: 1.55; color: var(--ink-70); max-width: 36em; }
+  .eyebrow {
+    font-family: var(--body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-55);
+  }
+
+  /* ---------- nav ---------- */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.35rem;
+  }
+  .mark { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; font-size: 1.125rem; }
+  /* the two-drop mark: a big drop and a small one, apart */
+  .mark i {
+    position: relative;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFB199 0%, var(--accent) 55%, #C23A22 100%);
+    display: block; flex: none; margin-right: 6px;
+  }
+  .mark i::after {
+    content: ""; position: absolute; right: -7px; top: -4px;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFB199 0%, var(--accent) 60%, #C23A22 100%);
+  }
+
+  .btn {
+    font-family: var(--body);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    border-radius: 100px;
+    padding: 0.78rem 1.5rem;
+    border: 1px solid transparent;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: transform .16s ease, background-color .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-dark { background: var(--vast); color: var(--lumen); }
+  .btn-dark:hover { background: var(--pulse); }
+  .btn-line { border-color: var(--line); color: var(--ink); }
+  .btn-line:hover { border-color: var(--ink); }
+  .btn-lumen { background: var(--lumen); color: var(--vast); }
+  .btn-lumen:hover { background: var(--dawn); }
+
+  /* ---------- hero ---------- */
+  .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem); }
+  .hero h1 { max-width: 13ch; }
+  .hero h1 em { color: var(--pulse); }
+  .hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1.25rem, 4vw, 3.5rem);
+    align-items: end;
+    justify-content: space-between;
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .under { margin-top: 0.85rem; font-size: 0.875rem; color: var(--ink-55); }
+  .addr {
+    display: inline-flex; align-items: baseline; gap: 0.5rem;
+    margin-top: 0.9rem; font-size: 0.9375rem; color: var(--ink-70);
+    flex-wrap: wrap;
+  }
+  .addr b { font-weight: 600; color: var(--ink); user-select: all; }
+  .copy {
+    font-family: var(--body); font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    background: transparent; border: 1px solid var(--line);
+    color: var(--ink-70); border-radius: 100px;
+    padding: 0.25rem 0.6rem; cursor: pointer;
+  }
+  .copy:hover { border-color: var(--ink); color: var(--ink); }
+  .panel-dark .addr { color: rgba(244, 244, 230, 0.72); }
+  .panel-dark .addr b { color: var(--panel-ink); }
+  .panel-soft .addr b { color: var(--ink); }
+
+  /* ---------- stat band ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+    border-top: 1px solid var(--line);
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  @media (max-width: 700px) { .stats { grid-template-columns: 1fr; gap: 1.5rem; } }
+  .stat .n {
+    font-family: var(--display);
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .n small { font-size: 0.45em; letter-spacing: 0; }
+  .stat p { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--ink-70); max-width: 26em; }
+
+  /* ---------- big rounded panels, the Flow way ---------- */
+  .panel {
+    border-radius: var(--r-lg);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .panel-dark { background: var(--vast); color: var(--panel-ink); }
+  .panel-green { background: var(--pulse); color: var(--lumen); }
+  .panel-soft { background: var(--lumen-dark); }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .panel-dark .eyebrow, .panel-green .eyebrow { color: rgba(255, 255, 235, 0.6); }
+
+  /* ---------- the replayed turn ---------- */
+  .stage { position: relative; }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    background: var(--panel-2);
+    border: 1px solid var(--panel-line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1.35rem 1rem 0;
+  }
+  .app-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--panel-line);
+    background: rgba(255, 255, 235, 0.03);
+  }
+  .lights { display: flex; gap: 0.35rem; }
+  .lights i { width: 9px; height: 9px; border-radius: 50%; background: var(--panel-3); display: block; }
+  .app-title { font-size: 0.8125rem; color: var(--panel-mut); }
+
+  .app-body { display: grid; grid-template-columns: 190px minmax(0, 1fr); min-height: 250px; }
+  @media (max-width: 680px) { .app-body { grid-template-columns: 132px minmax(0, 1fr); } }
+
+  .side { border-right: 1px solid var(--panel-line); padding: 0.6rem 0.5rem; display: flex; flex-direction: column; gap: 2px; }
+  .srow {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.36rem 0.5rem; border-radius: 7px;
+    color: var(--panel-mut); font-size: 0.8125rem; white-space: nowrap;
+  }
+  .srow i { width: 15px; height: 15px; border-radius: 5px; background: var(--panel-3); display: block; flex: none; }
+  .srow[data-sel="true"] { background: var(--panel-3); color: var(--panel-ink); }
+
+  .pane { padding: 0.9rem 1.1rem; display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+  .pane h4 { font-family: var(--body); font-weight: 600; font-size: 0.9375rem; color: var(--panel-ink); }
+  .prow {
+    display: grid; grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center; gap: 0.85rem;
+    font-size: 0.8125rem; color: var(--panel-mut);
+  }
+  .track { position: relative; height: 4px; border-radius: 3px; background: var(--panel-3); }
+  .track b { position: absolute; inset: 0 42% 0 0; background: var(--panel-mut); border-radius: 3px; }
+  .knob { position: absolute; top: 50%; left: 58%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #ECECE0; }
+  .toggle { width: 30px; height: 17px; border-radius: 100px; background: var(--panel-3); position: relative; display: inline-block; }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--panel-mut); }
+  .swatches { display: flex; gap: 6px; }
+  .swatches span { width: 34px; height: 22px; border-radius: 5px; background: var(--panel-3); display: block; }
+  .pane-swap { display: none; }
+  .pane-swap[data-on="true"] { display: flex; flex-direction: column; gap: 0.85rem; }
+
+  /* orb, landing ripple, label — as the app draws them */
+  .orb {
+    position: absolute; z-index: 3; top: 0; left: 0;
+    width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    pointer-events: none;
+    transition: transform .95s cubic-bezier(.2, .9, .25, 1.06);
+    will-change: transform;
+  }
+  .orb canvas { width: 64px; height: 64px; display: block; }
+  /* the landing layer: a ripple where the drop lands, 0.75 → 1.9, once */
+  .landing { position: absolute; z-index: 2; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
+  .landing i {
+    display: block; position: absolute;
+    left: -13.5px; top: -13.5px; width: 27px; height: 27px;
+    border: 2px solid var(--now); border-radius: 50%;
+    opacity: 0;
+  }
+  .landing[data-pulse="true"] i { animation: land .55s ease-out 1; }
+  @keyframes land {
+    from { opacity: .85; transform: scale(.75); }
+    to   { opacity: 0;  transform: scale(1.9); }
+  }
+  .ptlabel {
+    position: absolute; z-index: 4; top: 0; left: 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    font-size: 0.6875rem; font-weight: 600;
+    color: var(--vast); background: var(--now);
+    border-radius: 5px; padding: 0.15rem 0.4rem;
+    white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity .3s ease, transform .95s cubic-bezier(.2, .9, .25, 1.06), background-color .3s ease;
+  }
+  .ptlabel[data-on="true"] { opacity: 1; }
+
+  /* NotchPanel: a card the width of the notch plus two wings, square at the
+     top edge so it reads as the notch having grown. Idle paints nothing. */
+  .screen {
+    position: relative; z-index: 1;
+    background: linear-gradient(168deg, #3B4A63 0%, #2A3446 42%, #222A38 100%);
+    border-radius: var(--r-md);
+    padding: 0 0 1.35rem;
+    overflow: hidden;
+  }
+  .macbar {
+    margin-inline: auto;
+    width: calc(var(--wing, 88px) * 2 + var(--notch, 182px));
+    display: grid;
+    grid-template-columns: var(--wing, 88px) var(--notch, 182px) var(--wing, 88px);
+    align-items: center;
+    background: rgba(0, 0, 0, 0.94);
+    border-radius: 0 0 16px 16px;
+    height: 34px;
+    overflow: hidden;
+    transition: opacity .45s ease;
+  }
+  .macbar[data-idle="true"] { opacity: 0; }
+  @media (max-width: 680px) { .macbar { --notch: 104px; } }
+
+  .mac-left { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; padding-right: 0.5rem; min-width: 0; }
+  .notch { height: 34px; background: #000; }
+  .mac-right {
+    font-size: 0.75rem; color: #F2F2F2;
+    padding-left: 0.5rem; text-align: left;
+    white-space: nowrap; overflow: hidden; min-width: 0;
+  }
+  .stopx {
+    width: 16px; height: 16px; flex: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 8px; line-height: 16px; text-align: center;
+  }
+  /* three capsules, 5/8/5 at rest — not a waveform */
+  .meter { display: flex; align-items: center; gap: 2px; height: 15px; flex: none; }
+  .meter i {
+    display: block; width: 3px; border-radius: 1.5px;
+    background: var(--strip); height: 5px;
+    animation: bob 1.5s ease-in-out infinite;
+  }
+  .meter i:nth-child(2) { height: 8px; animation-delay: -.45s; }
+  .meter i:nth-child(3) { animation-delay: -.9s; }
+
+  .caption {
+    margin: 1.1rem auto 0;
+    max-width: 42em;
+    padding-inline: 1rem;
+    text-align: center;
+    font-family: var(--display);
+    font-size: 1.125rem;
+    line-height: 1.4;
+    color: var(--panel-ink);
+  }
+  .caption span { color: var(--panel-mut); font-style: italic; }
+
+  @keyframes bob { 0%, 100% { height: 5px; } 50% { height: 13px; } }
+  .macbar[data-tempo="rest"] .meter i { animation: none; }
+  .macbar[data-tempo="listen"] .meter i { animation-duration: .85s; }
+
+  .legend {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 2rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--panel-mut);
+  }
+  @media (max-width: 680px) { .legend { grid-template-columns: 1fr; } }
+  .legend b { color: var(--panel-ink); font-weight: 600; }
+
+  .stage-foot {
+    position: relative; z-index: 1;
+    margin-top: 0.8rem;
+    display: flex; flex-wrap: wrap; gap: 1rem;
+    align-items: center; justify-content: space-between;
+  }
+  .stage-foot .eyebrow { color: rgba(244, 244, 230, 0.5); }
+  .replay {
+    font-family: var(--body); font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    background: transparent; color: var(--panel-mut);
+    border: 1px solid var(--panel-line); border-radius: 100px;
+    padding: 0.4rem 0.85rem; cursor: pointer;
+  }
+  .replay:hover { color: var(--panel-ink); border-color: var(--panel-mut); }
+
+  /* ---------- three-up ---------- */
+  .three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+  }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+  .three h3 { margin-bottom: 0.55rem; }
+  .three p { font-size: 0.9375rem; color: var(--ink-70); }
+  .panel-green .three p, .panel-green .say { color: rgba(255, 255, 235, 0.78); }
+  .panel-dark .three p { color: var(--panel-mut); }
+  .panel-dark .three h3 { color: var(--panel-ink); }
+  .panel-dark .three code { font-size: 0.9em; color: var(--panel-ink); }
+  .tag {
+    display: inline-block; margin-bottom: 0.6rem;
+    font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--glow); border: 1px solid rgba(255, 169, 70, 0.4);
+    border-radius: 100px; padding: 0.15rem 0.55rem;
+  }
+  .tag-free { color: var(--panel-ink); border-color: var(--panel-line); }
+  /* the one-line install */
+  .cmd {
+    display: flex; align-items: center; gap: 0.6rem;
+    max-width: 100%; min-width: 0;
+    background: var(--vast); color: var(--lumen);
+    border-radius: 12px; padding: 0.7rem 0.7rem 0.7rem 1rem;
+  }
+  .cmd code {
+    flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
+    font: 0.8125rem/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+    user-select: all;
+  }
+  .cmd .copy { color: var(--lumen); border-color: rgba(255, 255, 235, 0.3); flex: none; }
+  .cmd .copy:hover { border-color: var(--lumen); color: var(--lumen); }
+  .install-notes { display: grid; gap: 0.35rem; max-width: 40em; }
+
+  /* ---------- the turn, four beats ---------- */
+  .beats { margin-top: clamp(1.75rem, 4vw, 2.75rem); }
+  .beat {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 14rem) minmax(0, 1fr);
+    gap: clamp(0.5rem, 2.5vw, 2rem);
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line-2);
+    align-items: start;
+  }
+  .beat:last-child { border-bottom: 1px solid var(--line-2); }
+  @media (max-width: 760px) { .beat { grid-template-columns: 2.25rem minmax(0, 1fr); } .beat p { grid-column: 2; } }
+  .beat .n { font-family: var(--display); font-size: 1.125rem; color: var(--flare); }
+  .beat h3 { font-size: 1.35rem; }
+  .beat p { font-size: 0.9375rem; color: var(--ink-70); max-width: 46em; }
+
+  /* ---------- rows ---------- */
+  .rows { margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: clamp(0.4rem, 3vw, 2rem);
+    padding-block: 1rem;
+    border-top: 1px solid rgba(255, 255, 235, 0.16);
+    font-size: 0.9375rem;
+  }
+  .row:last-child { border-bottom: 1px solid rgba(255, 255, 235, 0.16); }
+  @media (max-width: 700px) { .row { grid-template-columns: 1fr; gap: 0.25rem; } }
+  .row .k { font-weight: 600; }
+  .row .v { color: rgba(255, 255, 235, 0.72); }
+
+  .settings { margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  .srow2 {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: clamp(0.4rem, 3vw, 2rem);
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--line-2);
+    font-size: 0.9375rem;
+  }
+  .srow2:last-child { border-bottom: 1px solid var(--line-2); }
+  @media (max-width: 700px) { .srow2 { grid-template-columns: 1fr; gap: 0.2rem; } }
+  .srow2 .v { color: var(--ink-55); }
+  .srow2 .v b { font-weight: 600; color: var(--ink); }
+
+  /* ---------- faq ---------- */
+  .faq { margin-top: clamp(1.75rem, 4vw, 2.75rem); }
+  .qa { padding-block: 1.4rem; border-top: 1px solid var(--line-2); }
+  .qa:last-child { border-bottom: 1px solid var(--line-2); }
+  .qa h3 { font-size: 1.35rem; margin-bottom: 0.45rem; }
+  .qa p { font-size: 0.9375rem; color: var(--ink-70); max-width: 60em; }
+
+  /* ---------- pricing + close ---------- */
+  .price {
+    font-family: var(--display);
+    font-size: clamp(3.5rem, 9vw, 6rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .price sup { font-size: 0.42em; top: -0.7em; position: relative; }
+  .center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
+  .center .say { text-align: center; }
+
+  footer { padding-block: clamp(2.5rem, 5vw, 4rem) 3rem; }
+  .foot {
+    display: flex; flex-wrap: wrap; gap: 1rem;
+    align-items: center; justify-content: space-between;
+    font-size: 0.875rem; color: var(--ink-55);
+    border-top: 1px solid var(--line-2);
+    padding-top: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb, .ptlabel { transition: none; }
+    .meter i { animation: none; }
+    .landing[data-pulse="true"] i { animation: none; }
+    .btn:hover { transform: none; }
+  }
+</style>
+
+<div class="wrap">
+  <nav class="nav">
+    <span class="mark"><i aria-hidden="true"></i>Goo</span>
+    <a class="btn btn-dark" href="#install">Install free</a>
+  </nav>
+
+  <section class="hero">
+    <h1>Don't hunt for it. <em>Just ask.</em></h1>
+    <div class="hero-row">
+      <p class="say">Hold two keys and say what you're looking for. Goo reads the window in front of you, answers out loud, and sends a small drop to the control — while your pointer stays exactly where you left it.</p>
+      <div>
+        <div class="cta">
+          <a class="btn btn-dark" href="#install">Install Goo, free</a>
+          <a class="btn btn-line" href="#turn">Watch a real turn</a>
+        </div>
+        <p class="under">Free · macOS 14 or later · runs on the Claude plan you already pay for</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="n">~1<small>s</small></span>
+        <p>To Goo's first word once a conversation is going. It keeps one Claude Code session open, so it skips the five-second cold start.</p>
+      </div>
+      <div class="stat">
+        <span class="n">0</span>
+        <p>Seconds of your audio uploaded. Speech is recognised on the Mac, and Goo's own voice runs there too.</p>
+      </div>
+      <div class="stat">
+        <span class="n"><small>$</small>0</span>
+        <p>On top of the Claude plan you already have. No API key to paste and no second subscription.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="turn">
+  <div class="panel panel-dark stage" id="stage">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">A real turn, replayed</p>
+        <h2 style="color:var(--panel-ink); margin-top:0.4rem">“What do I do next — please point things.”</h2>
+      </div>
+    </div>
+
+    <div class="screen">
+      <div class="macbar" id="macbar" data-tempo="listen">
+        <div class="mac-left">
+          <span class="stopx" aria-hidden="true">&#10005;</span>
+          <span class="meter" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="notch" aria-hidden="true"></div>
+        <div class="mac-right" id="strip" aria-live="polite">…at do I do next</div>
+      </div>
+
+    <div class="app">
+      <div class="app-bar">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="app-title">System Settings</span>
+      </div>
+      <div class="app-body">
+        <div class="side">
+          <span class="srow"><i></i>Appearance</span>
+          <span class="srow"><i></i>Control Centre</span>
+          <span class="srow"><i></i>Desktop &amp; Dock</span>
+          <span class="srow" id="row-displays"><i></i>Displays</span>
+          <span class="srow"><i></i>Wallpaper</span>
+          <span class="srow"><i></i>Screen Saver</span>
+          <span class="srow"><i></i>Battery</span>
+        </div>
+        <div class="pane">
+          <div class="pane-swap" data-on="true" id="pane-appearance">
+            <h4>Appearance</h4>
+            <div class="prow"><span>Appearance</span><span class="swatches"><span></span><span></span><span></span></span></div>
+            <div class="prow"><span>Accent colour</span><span class="swatches"><span></span><span></span><span></span></span></div>
+            <div class="prow"><span>Sidebar icons</span><span>Medium</span></div>
+          </div>
+          <div class="pane-swap" data-on="false" id="pane-displays">
+            <h4>Displays</h4>
+            <div class="prow"><span>Brightness</span><span class="track" id="slider-brightness"><b></b><span class="knob"></span></span></div>
+            <div class="prow"><span>True Tone</span><span class="toggle"></span></div>
+            <div class="prow"><span>Night Shift</span><span>Off</span></div>
+            <div class="prow"><span>Resolution</span><span>Default for display</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <p class="caption" id="caption"><span>Heard:</span> “I am on system settings. What do I do next please point things.”</p>
+
+    <span class="landing" id="landing" aria-hidden="true"><i></i></span>
+    <span class="ptlabel" id="ptlabel" aria-hidden="true">Displays</span>
+    <span class="orb" id="orb" aria-hidden="true"><canvas id="orb-canvas" width="64" height="64"></canvas></span>
+
+    <div class="legend">
+      <p><b>The strip grows out of the notch.</b> Stop button and a three-bar meter in your accent colour on the left; on the right the tail of what Goo heard or is saying, cut to 24 characters. Escape cancels from anywhere, so you never have to hit the ✕. At rest it paints nothing at all — no bar, no lozenge, nothing parked in your menu bar. The full sentence below the window is for you, not something Goo draws.</p>
+      <p><b>Two drops are the orb.</b> They sit near your cursor in your Mac's accent colour. While it listens, droplets are drawn in. While it thinks, the small drop circles the big one. While it speaks, it buds a droplet on each word. When it names something, the small drop flies there and lands with a ripple, and your pointer stays put.</p>
+    </div>
+
+    <div class="stage-foot">
+      <p class="eyebrow">Word for word from the transcript · 7 September</p>
+      <button class="replay" id="replay" type="button">Run it again</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="panel panel-soft">
+    <p class="eyebrow">The whole idea</p>
+    <h2 style="margin-top:0.6rem; max-width:16ch">It points. <em>You press.</em></h2>
+    <div class="three">
+      <div>
+        <h3>Your mouse stays yours</h3>
+        <p>The drop leaves your cursor and travels on its own. Nothing is dragged, nothing is clicked out from under you, and you keep the muscle memory you were building.</p>
+      </div>
+      <div>
+        <h3>One step, then quiet</h3>
+        <p>Goo gives you a step and stops talking. It watches the window instead, and the next step arrives when the screen actually changes — or when you say “next”.</p>
+      </div>
+      <div>
+        <h3>Pressing is off</h3>
+        <p>It will press a control if you ask in those words and switch it on first. Off out of the box: pointing at the wrong thing costs a second, pressing it does something to your machine.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="padding-inline:0">
+    <p class="eyebrow">One turn, end to end</p>
+    <h2 style="margin-top:0.6rem; max-width:14ch">Ask, look, speak, <em>wait.</em></h2>
+    <div class="beats">
+      <div class="beat">
+        <span class="n">01</span>
+        <h3>Hears you</h3>
+        <p>Hold ⌃⌥ anywhere and talk. Transcription runs on the Mac itself, so no audio is uploaded and it works with the network off. Add shift and it types into whatever app you're in instead.</p>
+      </div>
+      <div class="beat">
+        <span class="n">02</span>
+        <h3>Looks once</h3>
+        <p>On release it takes a single frame of the window in front and reads the controls in it — buttons, the menu bar, the shortcuts hiding behind them. It would rather tell you Export is ⇧⌘E than walk you through three menus.</p>
+      </div>
+      <div class="beat">
+        <span class="n">03</span>
+        <h3>Answers out loud</h3>
+        <p>A neural voice running on the Mac, with the system voices as a fallback. One or two sentences by default, phrased the way somebody sitting next to you would say it. Set it shorter if that's still too much.</p>
+      </div>
+      <div class="beat">
+        <span class="n">04</span>
+        <h3>Then waits</h3>
+        <p>Anything with more than one step, Goo stops after the first. Say “next” to skip ahead or “stop” to end it. Or just talk over it: after a couple of words Goo goes quiet, the walkthrough ends, and what you said becomes the next question.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel panel-dark">
+    <p class="eyebrow">More than pointing</p>
+    <h2 style="margin-top:0.6rem; max-width:16ch; color:var(--panel-ink)">Mark it. <em>Soon, hand it off.</em></h2>
+    <div class="three">
+      <div>
+        <p class="tag tag-free">Free</p>
+        <h3>Marks a whole area</h3>
+        <p>Some things aren't a button: a clip on a timeline, a panel, a paragraph worth reading. Goo outlines the area, highlights the text, or numbers several things at once and captions each one.</p>
+      </div>
+      <div>
+        <p class="tag">Goo Pro · later</p>
+        <h3>Hands off real work</h3>
+        <p>Say <code>agent,</code> and then the job: tidy these imports, compare two tools, find where a setting lives. A Claude Code run takes it in the background, fenced to the folder you pick, while you keep working.</p>
+      </div>
+      <div>
+        <p class="tag">Goo Pro · later</p>
+        <h3>Each agent gets a drop</h3>
+        <p>Every run gets its own colour at the edge of the screen, captioned with what it's doing. Click one to read the answer, reply, or stop it. If it needs permission for something, it says exactly what and waits for your yes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel panel-green">
+    <p class="eyebrow">What leaves the Mac</p>
+    <h2 style="margin-top:0.6rem; max-width:14ch">Your voice <em>stays yours.</em></h2>
+    <div class="rows">
+      <div class="row"><span class="k">Your voice</span><span class="v">Never leaves. Speech is recognised on-device; only the text you said is sent with the question.</span></div>
+      <div class="row"><span class="k">Goo's voice</span><span class="v">Kokoro, a neural speech model, running locally — system voices if it isn't installed. Nothing is streamed to a speech service, so Goo still talks on a plane.</span></div>
+      <div class="row"><span class="k">Your screen</span><span class="v">One frame of the window in front, taken when you let go of the key. Not a recording, and not the rest of your desktop unless you widen it yourself. A question that isn't about the screen, like the weather or a thank-you, goes without one.</span></div>
+      <div class="row"><span class="k">Private apps</span><span class="v">Password managers are cut out of every picture, even behind other windows, and Goo reads nothing from them. Add any app you like to that list, your bank for instance.</span></div>
+      <div class="row"><span class="k">Your history</span><span class="v">Kept on the Mac: the newest 200 turns and pictures for the newest 40, all readable in the dashboard, and one button deletes it. Claude Code keeps no copy of Goo's conversations.</span></div>
+      <div class="row"><span class="k">Your keys</span><span class="v">There are none to paste. Goo talks to Claude through the account already signed in on this Mac.</span></div>
+    </div>
+  </section>
+
+  <section class="panel" style="padding-inline:0">
+    <p class="eyebrow">Yours to change</p>
+    <h2 style="margin-top:0.6rem; max-width:15ch">Set it how <em>you</em> work.</h2>
+    <p class="say" style="margin-top:1rem">It ships on Sonnet at low effort, because “where is that button” doesn't get a better answer for being thought about longer — it just gets a slower one. Turn either up when the question deserves it.</p>
+    <div class="settings">
+      <div class="srow2"><span class="k">Who answers</span><span class="v"><b>Sonnet</b> · any model in your Claude Code list</span></div>
+      <div class="srow2"><span class="k">How hard it thinks</span><span class="v"><b>Low</b> · medium · high · xhigh · max, as the model allows</span></div>
+      <div class="srow2"><span class="k">The orb</span><span class="v"><b>Always there</b> · only when you call Goo</span></div>
+      <div class="srow2"><span class="k">What it sees</span><span class="v"><b>The focused window</b> · the whole screen</span></div>
+      <div class="srow2"><span class="k">How much it says</span><span class="v">Brief · <b>normal</b> · detailed</span></div>
+      <div class="srow2"><span class="k">Voice</span><span class="v"><b>Kokoro, local</b> (an optional 500 MB install) · any system voice</span></div>
+      <div class="srow2"><span class="k">Talk key</span><span class="v"><b>⌃⌥</b> — three other chords available · ⌃⌥⇧ dictates</span></div>
+      <div class="srow2"><span class="k">Talk over it</span><span class="v"><b>On</b> · off</span></div>
+      <div class="srow2"><span class="k">May press for you</span><span class="v"><b>Off</b> · on</span></div>
+      <div class="srow2"><span class="k">Where it thinks</span><span class="v"><b>Your Claude account</b> · any OpenAI-shaped endpoint, pointed at Ollama out of the box</span></div>
+    </div>
+  </section>
+
+  <section class="panel panel-soft">
+    <p class="eyebrow">Good questions</p>
+    <h2 style="margin-top:0.6rem; max-width:16ch">Before you ask.</h2>
+    <div class="faq">
+      <div class="qa">
+        <h3>What has it actually been tested on?</h3>
+        <p>My own Mac, every day since early September: Terminal, VS Code, the Claude app, System Settings, Docker Desktop, Obsidian, Finder and a browser. It has not been near a video editor or a DAW yet. If that is where you work, tell me how it goes.</p>
+      </div>
+      <div class="qa">
+        <h3>What do I need?</h3>
+        <p>A Mac on macOS 14 or later, a Claude Pro or Max plan, and Claude Code installed and signed in. The first time you open Goo it asks for four permissions: the microphone, speech recognition, accessibility and screen recording, and it says why for each.</p>
+      </div>
+      <div class="qa">
+        <h3>Does it cost anything to run?</h3>
+        <p>No second bill. Goo drives Claude through the subscription you already have, so a question counts against that and nothing else. If you'd rather nothing left the machine at all, point it at a local model instead.</p>
+      </div>
+      <div class="qa">
+        <h3>Will it click things for me?</h3>
+        <p>Only if you turn that on, and only when you say so in those words. The default is pointing, because a wrong point costs you a second and a wrong click costs you a file.</p>
+      </div>
+      <div class="qa">
+        <h3>Does it keep listening?</h3>
+        <p>Only while you're talking to each other. The microphone opens while you hold the keys, and again while Goo speaks so you can cut in. Recognition stays on the Mac either way, and one switch turns the second part off. Between turns it is watching the window, not the room.</p>
+      </div>
+      <div class="qa">
+        <h3>How does it know I finished a step?</h3>
+        <p>It samples the front window and its controls, and compares. When the screen genuinely changes it speaks the next step; when nothing changes it stays quiet rather than nagging.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel panel-dark">
+    <div class="center">
+      <p class="eyebrow">Pricing</p>
+      <h2 style="color:var(--panel-ink)">Goo is free.</h2>
+      <span class="price" style="color:var(--panel-ink)"><sup>$</sup>0</span>
+      <p class="say" style="color:rgba(244,244,230,0.72)">Talking, pointing, marks, walkthroughs and dictation are free, and they stay free. Goo Pro comes later with agents, as a one-time purchase rather than a subscription: you already pay for the AI plan, and billing you monthly on top would be a strange way to behave.</p>
+    </div>
+  </section>
+
+  <section class="panel panel-soft" id="install">
+    <div class="center">
+      <h2 style="max-width:18ch">Install it <em>in one line.</em></h2>
+      <p class="say">Paste this into Terminal. It checks the signature, puts Goo in Applications and opens it.</p>
+      <div class="cmd"><code id="install-cmd">curl -fsSL https://github.com/achyuta0001/goo-releases/releases/latest/download/install.sh | bash</code>
+        <button class="copy" type="button" data-copy="curl -fsSL https://github.com/achyuta0001/goo-releases/releases/latest/download/install.sh | bash">Copy</button></div>
+      <div class="install-notes">
+        <p class="under">macOS 14 or later · a Claude Pro or Max plan · Claude Code signed in</p>
+        <p class="under">Rather download it? Get <a href="https://github.com/achyuta0001/goo-releases/releases/latest">Goo.zip from the latest release</a>. Goo isn't notarised yet, so macOS stops the first launch of a downloaded copy: open System Settings › Privacy &amp; Security and choose Open Anyway, once. The one-line install doesn't need that.</p>
+        <p class="under">Found a bug or want something? <a href="https://github.com/achyuta0001/goo-releases/issues">Open an issue</a>, or write to <b>achyuta0001@gmail.com</b> <button class="copy" type="button" data-copy="achyuta0001@gmail.com">Copy</button></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <span class="mark"><i aria-hidden="true"></i>Goo</span>
+      <span>Made on a Mac, for the app you already have open.</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var canvas = document.getElementById("orb-canvas");
+  var ctx = canvas.getContext("2d");
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var SIZE = 64, SCALE = 1.2;
+  canvas.width = SIZE * DPR;
+  canvas.height = SIZE * DPR;
+  ctx.scale(DPR * SCALE, DPR * SCALE);
+
+  /* The Goo orb, after GooShape and OrbChoreography: a big drop and a small
+     one in the accent colour, gel-shaded with a highlight at the upper left.
+     They merge where they touch. Listening draws droplets in, thinking sends
+     the small drop round the big one, speaking buds droplets outward, and the
+     orb is a softer wash of the colour at rest. */
+  var ACCENT = [255, 90, 60];
+  var WHITE = [255, 255, 255];
+  var kind = "listen";
+  var pointing = false;
+
+  function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+  function mix(c, d, t) { return [0, 1, 2].map(function (i) { return Math.round(c[i] + (d[i] - c[i]) * t); }); }
+
+  /* one drop, lit from the upper left */
+  function drop(x, y, r, alpha) {
+    if (r <= 0.2) { return; }
+    var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, rgba(mix(ACCENT, WHITE, 0.55), alpha));
+    g.addColorStop(0.55, rgba(ACCENT, alpha));
+    g.addColorStop(1, rgba(mix(ACCENT, [0, 0, 0], 0.35), alpha));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255," + (0.7 * alpha) + ")";
+    ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.28, r * 0.18, -0.6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  /* the neck between two drops that are close enough to merge */
+  function neck(x1, y1, r1, x2, y2, r2, alpha) {
+    var dx = x2 - x1, dy = y2 - y1, d = Math.sqrt(dx * dx + dy * dy);
+    var reach = r1 + r2 + 3;
+    if (d >= reach || d < 0.01) { return; }
+    var t = 1 - d / reach, nx = -dy / d, ny = dx / d;
+    var w1 = r1 * (0.35 + 0.5 * t), w2 = r2 * (0.55 + 0.4 * t);
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, pinch = 0.25 + 0.55 * t;
+    ctx.fillStyle = rgba(ACCENT, alpha);
+    ctx.beginPath();
+    ctx.moveTo(x1 + nx * w1, y1 + ny * w1);
+    ctx.quadraticCurveTo(mx + nx * w2 * pinch, my + ny * w2 * pinch, x2 + nx * w2, y2 + ny * w2);
+    ctx.lineTo(x2 - nx * w2, y2 - ny * w2);
+    ctx.quadraticCurveTo(mx - nx * w2 * pinch, my - ny * w2 * pinch, x1 - nx * w1, y1 - ny * w1);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawOrb(ms, energy) {
+    var c = SIZE / (2 * SCALE), t = ms / 1000;
+    ctx.clearRect(0, 0, SIZE / SCALE, SIZE / SCALE);
+    var alpha = 0.35 + 0.65 * energy;
+    var wob = reduce ? 0 : Math.sin(t * 3.1) * 0.35;
+    var R = 8.5 + wob, r = 3.6;
+    var sx, sy, extras = [];
+
+    if (kind === "think") {
+      var th = t * 3.2;
+      sx = c + Math.cos(th) * 13; sy = c + Math.sin(th) * 13;
+    } else if (kind === "speak") {
+      var bud = (t * 2.4) % 1;
+      sx = c + 9 + bud * 7; sy = c - 7 - bud * 4;
+      extras.push([c - 6 - bud * 8, c + 7 + bud * 5, 2.2 * (1 - bud)]);
+    } else if (kind === "listen") {
+      for (var i = 0; i < 3; i++) {
+        var f = ((t * 0.9) + i / 3) % 1, ang = i * 2.1 + 0.6, dist = 22 - f * 13;
+        extras.push([c + Math.cos(ang) * dist, c + Math.sin(ang) * dist, 1.3 + f * 1.1]);
+      }
+      sx = c + 9; sy = c - 8;
+    } else {
+      sx = c + 10; sy = c - 8;
+    }
+    if (pointing) { sx = c + 6; sy = c - 5; }
+
+    neck(c, c, R, sx, sy, r, alpha);
+    drop(c, c, R, alpha);
+    drop(sx, sy, r, alpha);
+    extras.forEach(function (e) { drop(e[0], e[1], e[2], alpha * 0.9); });
+  }
+
+  var energy = 0.62, energyTarget = 0.62;
+  function frame(t) {
+    energy += (energyTarget - energy) * 0.06;
+    drawOrb(t, energy);
+    requestAnimationFrame(frame);
+  }
+  if (reduce) { drawOrb(0, 0.95); } else { requestAnimationFrame(frame); }
+
+  var stage = document.getElementById("stage");
+  var orb = document.getElementById("orb");
+  var landing = document.getElementById("landing");
+  var ptlabel = document.getElementById("ptlabel");
+  var strip = document.getElementById("strip");
+  var caption = document.getElementById("caption");
+  var macbar = document.getElementById("macbar");
+  var paneA = document.getElementById("pane-appearance");
+  var paneD = document.getElementById("pane-displays");
+  var rowDisplays = document.getElementById("row-displays");
+  var brightness = document.getElementById("slider-brightness");
+  var replay = document.getElementById("replay");
+
+  var timers = [];
+  var current = null;
+
+  /* the caption is cut to 24 characters and truncated at the head, so a long
+     sentence shows its tail rather than its opening */
+  function tail(text) {
+    return text.length <= 24 ? text : "…" + text.slice(-23);
+  }
+
+  /* card = notch + two wings; wing = clamp(54…150, ceil((text + 22) / 40) × 40) */
+  var measure = document.createElement("canvas").getContext("2d");
+  function fitStrip(text) {
+    measure.font = "500 12px Figtree, -apple-system, sans-serif";
+    var tw = measure.measureText(text).width;
+    var wing = Math.min(150, Math.max(54, Math.ceil((tw + 22) / 40) * 40));
+    macbar.style.setProperty("--wing", wing + "px");
+  }
+
+  function show(next, stripText, captionHTML) {
+    kind = next;
+    /* the strip's meter and words take the accent while Goo is doing
+       something, and a quiet white otherwise */
+    macbar.style.setProperty("--strip", (kind === "wait" || kind === "rest") ? "rgba(255,255,255,0.5)" : rgba(ACCENT, 1));
+    macbar.setAttribute("data-tempo", kind);
+    macbar.setAttribute("data-idle", kind === "rest" ? "true" : "false");
+    energyTarget = (kind === "wait" || kind === "rest") ? 0.55 : 0.95;
+    if (stripText !== null) {
+      var cut = tail(stripText);
+      strip.textContent = cut;
+      fitStrip(cut);
+    }
+    if (captionHTML !== null) { caption.innerHTML = captionHTML; }
+  }
+
+  function at(el) {
+    var s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height,
+             cx: r.left - s.left + r.width / 2, cy: r.top - s.top + r.height / 2 };
+  }
+
+  function mark(el, label, pulse) {
+    var p = at(el);
+    pointing = true;
+    orb.style.transform = "translate(" + p.cx + "px," + p.cy + "px)";
+    landing.style.left = p.cx + "px";
+    landing.style.top = p.cy + "px";
+    ptlabel.style.transform = "translate(" + (p.cx + 20) + "px," + (p.cy + 14) + "px)";
+    ptlabel.textContent = label;
+    ptlabel.setAttribute("data-on", "true");
+    if (pulse && !reduce) {
+      landing.removeAttribute("data-pulse");
+      void landing.offsetWidth;
+      landing.setAttribute("data-pulse", "true");
+    }
+    current = { el: el, label: label };
+  }
+
+  function park() {
+    var p = at(rowDisplays);
+    orb.style.transform = "translate(" + (p.cx + 210) + "px," + (p.cy + 118) + "px)";
+  }
+
+  function step(ms, fn) { timers.push(setTimeout(fn, ms)); }
+
+  var HEARD_1 = "I am on system settings. What do I do next please point things.";
+  var ANSWER_1 = "Click Displays in the sidebar on the left — that's where the brightness slider lives.";
+  var ANSWER_2 = "You're right where you need to be — just drag the Brightness slider left or right to adjust it.";
+
+  function run() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    pointing = false;
+    landing.removeAttribute("data-pulse");
+    ptlabel.setAttribute("data-on", "false");
+    paneA.setAttribute("data-on", "true");
+    paneD.setAttribute("data-on", "false");
+    rowDisplays.setAttribute("data-sel", "false");
+    show("listen", HEARD_1, '<span>Heard:</span> “' + HEARD_1 + '”');
+    park();
+
+    if (reduce) {
+      paneA.setAttribute("data-on", "false");
+      paneD.setAttribute("data-on", "true");
+      rowDisplays.setAttribute("data-sel", "true");
+      show("speak", ANSWER_2, '<span>Goo:</span> “' + ANSWER_2 + '”');
+      mark(brightness, "Brightness", false);
+      return;
+    }
+
+    step(1500, function () { show("think", "Thinking…", null); });
+    step(2700, function () {
+      show("speak", ANSWER_1, '<span>Goo:</span> “' + ANSWER_1 + '”');
+      mark(rowDisplays, "Displays", true);
+    });
+    step(5800, function () {
+      show("wait", "Waiting for you…", '<span>Watching the window.</span> Nothing more is said until the screen changes.');
+    });
+    step(8400, function () {
+      paneA.setAttribute("data-on", "false");
+      paneD.setAttribute("data-on", "true");
+      rowDisplays.setAttribute("data-sel", "true");
+      ptlabel.setAttribute("data-on", "false");
+      pointing = false;
+      show("think", "Thinking…", '<span>The screen changed.</span> Goo looks again, unprompted.');
+    });
+    step(9800, function () {
+      show("speak", ANSWER_2, '<span>Goo:</span> “' + ANSWER_2 + '”');
+      mark(brightness, "Brightness", true);
+    });
+    step(13000, function () {
+      show("wait", "Waiting for you…", '<span>Still here.</span> Say “next”, ask something else, or say “stop”.');
+    });
+    step(16500, function () {
+      show("rest", null, '<span>At rest:</span> the strip draws nothing at all. Only the orb stays, softer, so you know Goo is still there.');
+      ptlabel.setAttribute("data-on", "false");
+      pointing = false;
+    });
+  }
+
+  /* Each Copy button copies its own data-copy: the install command or the
+     address. The address is also on the page as selectable text, because a
+     mailto: link opens nothing on a Mac with no mail client set. */
+  function copyText(button, text, label) {
+    var done = function () {
+      var was = button.textContent;
+      button.textContent = label;
+      setTimeout(function () { button.textContent = was; }, 2400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+    } else {
+      fallback(text, done);
+    }
+  }
+
+  function fallback(text, done) {
+    var box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.opacity = "0";
+    document.body.appendChild(box);
+    box.select();
+    try { document.execCommand("copy"); done(); } catch (e) { /* the text is on the page regardless */ }
+    document.body.removeChild(box);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".copy"), function (b) {
+    b.addEventListener("click", function () { copyText(b, b.getAttribute("data-copy"), "Copied"); });
+  });
+
+  replay.addEventListener("click", run);
+  window.addEventListener("resize", function () {
+    if (current) { mark(current.el, current.label, false); } else { park(); }
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (current) { mark(current.el, current.label, false); } else { park(); }
+    });
+  }
+
+  run();
+})();
+</script>
