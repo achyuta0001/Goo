@@ -123,6 +123,17 @@ public struct Turn: Codable, Identifiable, Equatable {
     /// visible unless it is recorded.
     public var agentRequest: String?
 
+    /// What Goo did by itself, for a turn it answered with an instant command
+    /// rather than the model: "scrolled down 3 notches", "next tab (⌃Tab)".
+    /// Nil for every other turn. See `InstantCommand`.
+    public var instantCommand: String?
+
+    /// Why this turn's picture went up, or `reuse` when it did not because the
+    /// model already had it. A `FrameGate.Verdict`. Nil when no picture was
+    /// taken, and for turns recorded before the gate existed — which is what
+    /// keeps `screenshotSent == false` meaning what it meant before for them.
+    public var pictureGate: String?
+
     public init(
         id: UUID = UUID(), conversationID: UUID? = nil,
         askedAt: Date = Date(), heard: String, answer: String = "",

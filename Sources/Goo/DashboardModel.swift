@@ -65,6 +65,12 @@ final class DashboardModel: ObservableObject {
     @Published var moveCursor: Bool {
         didSet { Settings.shared.moveCursor = moveCursor }
     }
+    @Published var instantCommands: Bool {
+        didSet { Settings.shared.instantCommands = instantCommands }
+    }
+    @Published var screenshotOnlyWhenChanged: Bool {
+        didSet { Settings.shared.screenshotOnlyWhenChanged = screenshotOnlyWhenChanged }
+    }
     // Changing any of these rebuilds the Claude session: they are process
     // arguments, not something the CLI can be told mid-conversation.
     /// Changing who answers takes effect the way changing the model does: the
@@ -219,6 +225,8 @@ final class DashboardModel: ObservableObject {
         bargeInEnabled = settings.bargeInEnabled
         mayPress = settings.mayPress
         moveCursor = settings.moveCursor
+        instantCommands = settings.instantCommands
+        screenshotOnlyWhenChanged = settings.screenshotOnlyWhenChanged
         provider = settings.provider
         providerEndpoint = settings.providerEndpoint
         providerModel = settings.providerModel

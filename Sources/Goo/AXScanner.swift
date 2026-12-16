@@ -247,6 +247,17 @@ enum AXScanner {
         return rect.width * rect.height
     }
 
+    /// The focused window's frame in screen points, top-left origin, or nil
+    /// when there is none or it cannot be read. How tall "a page" is.
+    static func focusedWindowFrame() -> CGRect? {
+        guard AXIsProcessTrusted(), let app = NSWorkspace.shared.frontmostApplication
+        else { return nil }
+        let appElement = application(app.processIdentifier)
+        guard let window = copy(appElement, kAXFocusedWindowAttribute) ?? mainWindow(appElement)
+        else { return nil }
+        return frame(of: window)
+    }
+
     /// True when Goo's own windows are in front, which is not the user making
     /// progress on their task.
     static var frontmostIsGoo: Bool {

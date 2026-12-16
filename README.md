@@ -182,6 +182,15 @@ full one — so the override was always true. `screenshotWanted` is now recorded
 beside `screenshotSent`, which is what makes the two distinguishable at all: a
 turn where they disagree is a guard overruling the rule, and says so.
 
+A follow-up asked with the screen exactly as it was does not send the same
+picture twice. Goo keeps a tiny gray copy of the last picture it sent and,
+when the next one matches it, the controls it can read are the same, it is the
+same conversation and the same window, and the question is not asking to be
+shown how, the model is told it is looking at the same picture rather than sent
+it again. Any doubt sends it. One picture stands in for three turns at most, or
+five minutes. The change test is Freefall's. It is in Settings ▸ Model as
+**Send a picture only when the screen changed**.
+
 Goo keeps the **last forty pictures** in `~/Library/Application Support/Goo/shots`,
 pruned as new ones arrive. The dashboard says so, along with what went up on
 each turn.
@@ -287,6 +296,19 @@ you when a control will not take a press rather than claiming it did.
 Interrupting is not starting over. Cutting in with "wait, which one is the
 export button?" keeps the task and the steps already given; it is recorded as
 an aside, not a new goal.
+
+Some things are not questions at all. **"Scroll down"**, "a little more",
+"page up", "next tab", "zoom in", "open Safari" are done on the spot, with no
+round trip and no picture. In a browser, "go back", "reload", "find on this
+page" and "new tab" work too, and only there, because the same keys reply to
+mail in Mail and run the build in Xcode. "Press command shift T" and "undo"
+change things rather than move the view, so they wait on the same setting as
+"click it", and Goo will not quit, close or delete anything for you whatever
+the settings say. Anything longer, like "scroll down to the comments", goes to
+the model as before, and so does everything while a private app is in front.
+It is in Settings ▸ General as **Do simple commands without asking Claude**.
+The grammar is adapted from [Freefall](https://github.com/walidboulanouar/freefall);
+see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## One conversation, not a pile of questions
 
