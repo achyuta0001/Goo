@@ -15,7 +15,7 @@ enum ScreenCapturer {
     /// caller so that `--marktest` sends the picture the app would.
     static func capture(
         maxWidth: CGFloat = CGFloat(Settings.shared.screenshotMaxWidth)
-    ) async -> (image: Data, frame: CaptureFrame, hidden: [String])? {
+    ) async -> (image: Data, frame: CaptureFrame, hidden: [String], thumbnail: FrameThumbnail?)? {
         do {
             let content = try await SCShareableContent.excludingDesktopWindows(
                 false, onScreenWindowsOnly: true)
@@ -78,7 +78,7 @@ enum ScreenCapturer {
             let image = try await SCScreenshotManager.captureImage(
                 contentFilter: filter, configuration: config)
             guard let data = jpeg(from: image) else { return nil }
-            return (data, frame, hidden)
+            return (data, frame, hidden, thumbnail(of: image))
         } catch {
             return nil
         }
@@ -111,6 +111,29 @@ enum ScreenCapturer {
             }
         }
         return displays.first
+    }
+
+    /// A small gray copy, for `FrameGate` to tell whether the model already
+    /// has this picture. Drawn from the same image that is about to be sent,
+    /// so the two cannot disagree about what was on screen.
+    private static func thumbnail(of image: CGImage) -> FrameThumbnail? {
+        let width = FrameThumbnail.width
+        let height = FrameThumbnail.height
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: width, height: height,
+                bitsPerComponent: 8, bytesPerRow: width,
+                space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue)
+            else { return false }
+            // Averaged, not sampled: a sampled thumbnail of a 1100-pixel
+            // picture keeps one pixel in nine and flickers with the caret.
+            context.interpolationQuality = .medium
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        return drawn ? FrameThumbnail(width: width, height: height, pixels: pixels) : nil
     }
 
     /// JPEG, not PNG.

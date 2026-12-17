@@ -100,6 +100,8 @@ public final class Settings {
         static let followBudget = "goo.followBudget"
         static let provider = "goo.provider"
         static let mayPress = "goo.mayPress"
+        static let instantCommands = "goo.instantCommands"
+        static let screenshotOnlyWhenChanged = "goo.screenshot.onlyWhenChanged"
         static let providerEndpoint = "goo.provider.endpoint"
         static let providerModel = "goo.provider.model"
         static let providerKeyPath = "goo.provider.keyPath"
@@ -158,6 +160,13 @@ public final class Settings {
             // Registered, for the reason the effort key is: the getter's
             // fallback never fires once a default is registered.
             Key.orbVisibility: OrbVisibility.always.rawValue,
+            // On: scrolling and switching tabs only move the view, and the
+            // chords that change content still wait on `mayPress`. See
+            // `InstantCommand`.
+            Key.instantCommands: true,
+            // On: a picture the model already has is not sent twice. Every
+            // doubt sends it again; see `FrameGate`.
+            Key.screenshotOnlyWhenChanged: true,
         ])
     }
 
@@ -231,6 +240,21 @@ public final class Settings {
     public var mayPress: Bool {
         get { defaults.bool(forKey: Key.mayPress) }
         set { defaults.set(newValue, forKey: Key.mayPress) }
+    }
+
+    /// Whether Goo does simple commands itself — "scroll down", "next tab",
+    /// "open Safari" — rather than asking the model. A spelled-out key chord
+    /// also needs `mayPress`.
+    public var instantCommands: Bool {
+        get { defaults.bool(forKey: Key.instantCommands) }
+        set { defaults.set(newValue, forKey: Key.instantCommands) }
+    }
+
+    /// Whether a picture identical to the last one sent in the same model
+    /// context is left out, with the briefing saying so. See `FrameGate`.
+    public var screenshotOnlyWhenChanged: Bool {
+        get { defaults.bool(forKey: Key.screenshotOnlyWhenChanged) }
+        set { defaults.set(newValue, forKey: Key.screenshotOnlyWhenChanged) }
     }
 
     public var provider: Provider {

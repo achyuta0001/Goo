@@ -14,7 +14,8 @@ public enum ScreenBriefing {
         outOfView: [UIElement] = [], canReadControls: Bool = true,
         previousApp: String? = nil, pictureWithheld: Bool = false,
         repeatMenus: Bool = true, privateAppInFront: Bool = false,
-        hiddenApps: [String] = []
+        hiddenApps: [String] = [],
+        pictureReused: Bool = false
     ) -> String {
         var parts = ["FRONTMOST APP: \(appName)"]
 
@@ -74,9 +75,21 @@ public enum ScreenBriefing {
             let subject = frame.showsWholeDisplay
                 ? "the whole screen, every window on it"
                 : "the window in front, and nothing else"
-            parts.append("PICTURE: \(Int(frame.width))x\(Int(frame.height)), showing "
-                + subject + ". Any coordinates you give must be measured on "
-                + "this picture.")
+            if pictureReused {
+                // Said, not left to silence: with no image attached the model
+                // would otherwise read this as a turn with no picture at all,
+                // or describe the screen from nothing. See `FrameGate` for
+                // when this is allowed.
+                parts.append("SAME PICTURE as the last one you were sent: the "
+                    + "screen has not changed since, so it was not sent again. "
+                    + "It is \(Int(frame.width))x\(Int(frame.height)), showing "
+                    + subject + ". Any coordinates you give must be measured on "
+                    + "that picture.")
+            } else {
+                parts.append("PICTURE: \(Int(frame.width))x\(Int(frame.height)), showing "
+                    + subject + ". Any coordinates you give must be measured on "
+                    + "this picture.")
+            }
         }
         if !privateAppInFront, let windowTitle, !windowTitle.isEmpty {
             parts.append("WINDOW: \(windowTitle)")

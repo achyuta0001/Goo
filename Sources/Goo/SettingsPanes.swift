@@ -82,6 +82,7 @@ private struct GeneralPane: View {
                 }
                 Toggle("Move my pointer to what Goo points at", isOn: $model.moveCursor)
                 Toggle("Let Goo click when I ask", isOn: $model.mayPress)
+                Toggle("Do simple commands without asking Claude", isOn: $model.instantCommands)
             } header: {
                 Text("Pointing")
             } footer: {
@@ -91,7 +92,12 @@ private struct GeneralPane: View {
                      + "or press \u{2303}\u{2325}\u{2318}O. "
                      + "Goo glides the real cursor onto the target only if you turn that on, "
                      + "and lets go the instant you move the mouse. It presses a control "
-                     + "only when you say \u{201C}click it\u{201D}.")
+                     + "only when you say \u{201C}click it\u{201D}. "
+                     + "Simple commands \u{2014} \u{201C}scroll down\u{201D}, "
+                     + "\u{201C}next tab\u{201D}, \u{201C}zoom in\u{201D}, "
+                     + "\u{201C}open Safari\u{201D} \u{2014} are done at once, with no "
+                     + "picture taken. Pressing keys you name, like "
+                     + "\u{201C}press command T\u{201D}, also needs clicking turned on.")
             }
 
             if model.hudEnabled {
@@ -275,8 +281,12 @@ private struct ModelPane: View {
                 Picker("What Goo sees", selection: $model.screenshotScope) {
                     ForEach(ScreenshotScope.allCases) { Text($0.title).tag($0) }
                 }
+                Toggle("Send a picture only when the screen changed",
+                       isOn: $model.screenshotOnlyWhenChanged)
             } footer: {
-                Text("Changing the model, effort or length restarts the conversation with Claude.")
+                Text("Changing the model, effort or length restarts the conversation with Claude. "
+                     + "When the screen looks just as it did in the last picture Claude was "
+                     + "sent, Goo says so instead of sending it again.")
             }
         }
     }

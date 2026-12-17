@@ -31,6 +31,9 @@ public enum Intent: Equatable {
     case press
     /// Keep pace in a walkthrough: "next", "got it".
     case advance
+    /// A simple command Goo does itself: a scroll, a tab, an app. See
+    /// `InstantCommand`.
+    case instant(InstantCommand)
     /// Say the last answer again, word for word.
     case repeatLast
     /// Everything else, which is a question for the model.
@@ -50,10 +53,14 @@ public enum Intent: Equatable {
     ///     why this is a parameter rather than state: an offer that some later
     ///     "yes" picks up is precisely the failure this parameter exists to
     ///     avoid.
+    ///   - instant: what instant commands need to know about the moment, or
+    ///     nil when they are off — in Settings, or because a private app is
+    ///     in front, whose keys Goo leaves alone.
     public static func of(
         _ transcript: String, midTask: Bool, hasMarker: Bool, walkthroughOpen: Bool,
         hasSpokenAnswer: Bool = false, offeredAgentTask: String? = nil,
-        agents: Bool = Edition.current.hasAgents
+        agents: Bool = Edition.current.hasAgents,
+        instant: InstantContext? = nil
     ) -> Intent {
         // Then the two that only exist mid-task, so neither can fire on an
         // ordinary question asked out of nowhere.
@@ -66,6 +73,15 @@ public enum Intent: Equatable {
         if walkthroughOpen, Walkthrough.isAdvanceRequest(transcript) {
             return .advance
         }
+        // After the walkthrough's own words, so "next" keeps pace and "click
+        // it" presses the mark, and before "say that again": "again" just
+        // after an instant scroll is the scroll, and it only matches within
+        // seconds of one.
+        if let instant, let command = InstantCommand.match(
+            transcript, frontmostApp: instant.frontmostApp,
+            lastScroll: instant.lastScroll, now: instant.now) {
+            return .instant(command)
+        }
         // Last, so that "what" only means "say that again" when there is
         // something to say again and nothing better it could have meant.
         if hasSpokenAnswer, Walkthrough.isRepeatRequest(transcript) {
@@ -74,4 +90,17 @@ public enum Intent: Equatable {
         return .ask
     }
 
+}
+
+/// The moment, as instant commands need it.
+public struct InstantContext: Equatable, Sendable {
+    public var frontmostApp: String?
+    public var lastScroll: InstantScroll?
+    public var now: Date
+
+    public init(frontmostApp: String?, lastScroll: InstantScroll? = nil, now: Date = Date()) {
+        self.frontmostApp = frontmostApp
+        self.lastScroll = lastScroll
+        self.now = now
+    }
 }

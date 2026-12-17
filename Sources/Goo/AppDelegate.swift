@@ -283,6 +283,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var lastMarked: Mark?
     private var lastMarkedApp: String?
 
+    /// The last scroll Goo did by itself, which "again" and "a little more"
+    /// refer back to. Cleared by anything else said, so "again" after an
+    /// answer is "say that again", as it was before instant commands.
+    private var lastInstantScroll: InstantScroll?
+
+    /// The last picture the model was sent in this context, so an identical
+    /// one is not sent again. Keyed on the context like `menuMemory`.
+    private var frameGate = FrameGate()
+
 
     /// An offer is good for one utterance, so anything that interrupts Goo
     /// drops it. The free edition never makes one.
@@ -916,13 +925,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // one utterance, whether or not that utterance turns out to be a yes.
         let accepted: String? = nil
 
+        // Off in a private app: its windows are cut out of every picture and
+        // the orb never sits over it, and Goo pressing its keys would be a
+        // stranger thing than either.
+        let instant: InstantContext? =
+            Settings.shared.instantCommands && !AXScanner.frontmostIsPrivate
+            ? InstantContext(frontmostApp: AXScanner.frontmostAppName, lastScroll: lastInstantScroll)
+            : nil
+
         let intent = Intent.of(
             transcript,
             midTask: wasMidTask || guidance.isFollowing,
             hasMarker: lastMarked != nil,
             walkthroughOpen: walkthrough?.current != nil,
             hasSpokenAnswer: !(log.latestTurn?.answer.isEmpty ?? true),
-            offeredAgentTask: accepted)
+            offeredAgentTask: accepted,
+            instant: instant)
+        if case .instant = intent {} else { lastInstantScroll = nil }
 
         switch intent {
         case .agent, .offerAgent:
@@ -956,30 +975,105 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 state = .speaking
             }
 
+        case .instant(let command):
+            runInstant(command, transcript: transcript)
+
         case .ask:
-            endWalkthrough()
-            // Read before the budget below replaces it. `isFollowing` is
-            // `remaining > 0` and a fresh budget is a full one, so asking
-            // afterwards is asking a constant — which is what `send` did, and
-            // why the picture rule could not withhold a picture on any
-            // ordinary question for a week. See `CaptureDecision`.
-            let wasFollowing = wasMidTask || guidance.isFollowing
-            // A fresh question earns a fresh budget for following along, and
-            // decides whether following along is wanted at all.
-            guidance = Guidance(budget: Settings.shared.followBudget)
-            askedForSteps = Prompt.wantsGuidance(transcript) || wasMidTask
-            staleRetries = 0
-            // Interrupting a task is not starting a new one. Cutting in with
-            // "which one is the export button" while Goo is walking you through
-            // exporting would otherwise throw away the goal and every step given
-            // so far, so Goo answers and then has no idea what you were doing.
-            if wasMidTask {
-                ledger.aside(transcript)
-            } else {
-                ledger.begin(goal: transcript)
+            askModel(transcript)
+        }
+    }
+
+    /// A question for the model: the ordinary path, and where an instant
+    /// command that turns out to mean nothing here falls back to.
+    private func askModel(_ transcript: String) {
+        endWalkthrough()
+        // Read before the budget below replaces it. `isFollowing` is
+        // `remaining > 0` and a fresh budget is a full one, so asking
+        // afterwards is asking a constant — which is what `send` did, and
+        // why the picture rule could not withhold a picture on any
+        // ordinary question for a week. See `CaptureDecision`.
+        let wasFollowing = wasMidTask || guidance.isFollowing
+        // A fresh question earns a fresh budget for following along, and
+        // decides whether following along is wanted at all.
+        guidance = Guidance(budget: Settings.shared.followBudget)
+        askedForSteps = Prompt.wantsGuidance(transcript) || wasMidTask
+        staleRetries = 0
+        // Interrupting a task is not starting a new one. Cutting in with
+        // "which one is the export button" while Goo is walking you through
+        // exporting would otherwise throw away the goal and every step given
+        // so far, so Goo answers and then has no idea what you were doing.
+        if wasMidTask {
+            ledger.aside(transcript)
+        } else {
+            ledger.begin(goal: transcript)
+        }
+        wasMidTask = false
+        send(transcript: transcript, heard: transcript, midTask: wasFollowing)
+    }
+
+    /// Does a simple command without the model. See `InstantCommand`.
+    ///
+    /// No picture is taken and nothing is sent, which is the point: "scroll
+    /// down" sent to Claude cost a screenshot and a second to come back as an
+    /// explanation of scrolling. Nothing is said when it works, because the
+    /// screen moving is the answer; a command that cannot be done says why.
+    /// `wasMidTask` is left as the hold found it, so a question asked straight
+    /// after is still an aside to the task rather than a new one.
+    private func runInstant(_ command: InstantCommand, transcript: String) {
+        switch command {
+        case .open(let name):
+            // A name that is no app here was a question after all: "open
+            // Export", "switch to Layers".
+            guard let url = InstantActions.application(named: name) else {
+                askModel(transcript)
+                return
             }
-            wasMidTask = false
-            send(transcript: transcript, heard: transcript, midTask: wasFollowing)
+            recordInstant(transcript, command)
+            InstantActions.open(url) { [weak self] opened in
+                if !opened { self?.speak("I could not open \(name).") }
+            }
+
+        case .scroll(let amount):
+            recordInstant(transcript, command)
+            let points = amount.points(viewportHeight: InstantActions.viewportHeight())
+            InstantActions.scroll(points: points)
+            lastInstantScroll = InstantScroll(at: Date(), points: points)
+
+        case .repeatScroll(let points):
+            recordInstant(transcript, command)
+            InstantActions.scroll(points: points)
+            lastInstantScroll = InstantScroll(at: Date(), points: points)
+
+        case .shortcut(let chord, _):
+            recordInstant(transcript, command)
+            InstantActions.press(chord)
+
+        case .press(let chord):
+            recordInstant(transcript, command)
+            // The same switch as "click it": pressing a key changes something
+            // on somebody's machine, and that is off unless they turned it on.
+            guard Settings.shared.mayPress else {
+                speak("I am not set up to press keys. Turn on \u{201C}Let Goo click "
+                    + "when I ask\u{201D} in settings if you want it.")
+                state = .idle
+                return
+            }
+            guard !chord.isDestructive else {
+                speak("That one closes or deletes things, so I will leave it to you.")
+                state = .idle
+                return
+            }
+            if !InstantActions.press(chord) {
+                speak("I could not press that one.")
+            }
+        }
+        if case .speaking = state {} else { state = .idle }
+    }
+
+    private func recordInstant(_ transcript: String, _ command: InstantCommand) {
+        record(heard: transcript)
+        if let turn = currentTurn {
+            log.update(turn) { $0.instantCommand = command.summary }
         }
     }
 
@@ -1093,7 +1187,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let privateInFront = AXScanner.frontmostIsPrivate
 
             let capture = await picture
-            let shot = capture?.image
             self.pictureFrame = capture?.frame
             // Read after the shutter, not before: the capture itself takes long
             // enough that the two can disagree.
@@ -1115,6 +1208,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 keepsWholeConversation: live?.keepsWholeConversation == true,
                 wantsGuidance: Prompt.wantsGuidance(transcript))
 
+            // Whether the model already has this picture. Taken and compared
+            // either way — the frame is what marks are mapped back through —
+            // but a picture identical to the last one in this same context is
+            // not sent twice. Every doubt sends it; see `FrameGate`.
+            let controls = FrameGate.controls(
+                windowTitle: windowTitle, elements: screen.elements,
+                focus: AXScanner.focusedElementState())
+            let gate: FrameGate.Verdict? = capture.map {
+                self.frameGate.verdict(
+                    thumbnail: $0.thumbnail, frame: $0.frame, app: appName, controls: controls,
+                    contextID: live?.contextID,
+                    keepsWholeConversation: live?.keepsWholeConversation == true,
+                    wantsGuidance: Prompt.wantsGuidance(transcript),
+                    enabled: Settings.shared.screenshotOnlyWhenChanged)
+            }
+            let reusePicture = gate == .reuse
+            let shot = reusePicture ? nil : capture?.image
+
             let prompt = Prompt.compose(
                 context: ScreenBriefing.build(
                     appName: appName, windowTitle: windowTitle, frame: capture?.frame,
@@ -1124,7 +1235,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     previousApp: self.lastTurnApp,
                     pictureWithheld: !wantsScreen, repeatMenus: repeatMenus,
                     privateAppInFront: privateInFront,
-                    hiddenApps: capture?.hidden ?? []),
+                    hiddenApps: capture?.hidden ?? [],
+                    pictureReused: reusePicture),
                 transcript: transcript,
                 briefing: self.ledger.briefing)
             self.lastTurnApp = appName
@@ -1140,6 +1252,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     $0.menuCount = screen.menus.count
                     $0.screenshotSent = shot != nil
                     $0.screenshotWanted = ruleWantsScreen
+                    $0.pictureGate = gate?.rawValue
                     $0.pictureWidth = capture.map { Int($0.frame.width) }
                     $0.pictureHeight = capture.map { Int($0.frame.height) }
                     $0.pictureBytes = shot?.count
@@ -1170,6 +1283,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if sent, repeatMenus, !screen.menus.isEmpty, let session = self.session {
                 self.menuMemory.sent(app: appName, contextID: session.contextID)
             }
+            // The same rule for the picture: it counts as the model's only
+            // once it has gone, and in the context the send landed in.
+            if sent, let capture, let session = self.session {
+                if reusePicture {
+                    self.frameGate.reused()
+                } else {
+                    self.frameGate.sent(
+                        thumbnail: capture.thumbnail, frame: capture.frame, app: appName,
+                        controls: controls, contextID: session.contextID)
+                }
+            }
             if !sent {
                 // Nothing went out, so nothing is coming back. The slot
                 // reserved above has to be given back, or it sits at the front
@@ -1194,7 +1318,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             // user finishing their sentence and the model being asked
             // anything — work for a picture nobody looks at until later, done
             // at the one moment when everybody is waiting.
-            if let shot, let turn = self.currentTurn, let file = Thumbnails.write(png: shot) {
+            // The picture taken, whether or not it went up: a turn that leaned
+            // on the last picture still shows what was on screen.
+            if let taken = capture?.image, let turn = self.currentTurn,
+               let file = Thumbnails.write(png: taken) {
                 self.log.update(turn) { $0.screenshotFile = file }
                 Thumbnails.delete(
                     self.log.orphanedScreenshots(keepingNewest: Thumbnails.keepNewest))
